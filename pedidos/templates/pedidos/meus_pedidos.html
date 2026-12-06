@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load padaria_extras %}
+{% block titulo %}Meus pedidos{% endblock %}
+
+{% block conteudo %}
+<section class="pagina">
+  <div class="container">
+    <div class="pagina__titulo">
+      <p class="sobretitulo">{% icone "pacote" %} Acompanhamento</p>
+      <h1>Meus pedidos</h1>
+      <p>Veja o andamento dos pedidos e o histórico de compras.</p>
+    </div>
+
+    {% if not em_andamento and not anteriores %}
+      <div class="cartao vazio">
+        {% icone "sacola" %}
+        <h2>Você ainda não fez pedidos</h2>
+        <p>Escolha seus produtos e agende a retirada sem fila.</p>
+        <a class="botao" href="{% url 'catalogo:lista' %}">Ver o cardápio</a>
+      </div>
+    {% endif %}
+
+    {% if em_andamento %}
+      <h2 class="h3">Em andamento</h2>
+      <div class="lista-pedidos" style="margin-bottom:32px">
+        {% for pedido in em_andamento %}{% include "pedidos/_linha_pedido.html" %}{% endfor %}
+      </div>
+    {% endif %}
+
+    {% if anteriores %}
+      <h2 class="h3">Anteriores</h2>
+      <div class="lista-pedidos">
+        {% for pedido in anteriores %}{% include "pedidos/_linha_pedido.html" %}{% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

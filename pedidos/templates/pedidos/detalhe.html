@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% load padaria_extras %}
+{% block titulo %}Pedido {{ pedido.codigo }}{% endblock %}
+{% block cabeca %}
+  {% if pedido.em_andamento %}<meta http-equiv="refresh" content="60">{% endif %}
+{% endblock %}
+
+{% block conteudo %}
+<section class="pagina">
+  <div class="container">
+    <div class="pedido-topo">
+      <div>
+        <p class="sobretitulo"><a href="{% url 'pedidos:meus_pedidos' %}">{% icone "seta-esquerda" %} Meus pedidos</a></p>
+        <h1>Pedido {{ pedido.codigo }}</h1>
+        <p class="texto-suave">Feito em {{ pedido.criado_em|date:"d/m/Y \à\s H:i" }}</p>
+      </div>
+      <span class="etiqueta etiqueta--{{ pedido.status }}" style="font-size:.95rem;padding:6px 14px">{{ pedido.rotulo_status }}</span>
+    </div>
+
+    <div class="duas-colunas">
+      <div>
+        <div class="cartao">
+          {% if pedido.status != "cancelado" %}
+            <ol class="progresso">
+              {% for etapa in pedido.etapas %}
+                <li class="{% if etapa.feita %}feita{% endif %} {% if etapa.atual %}atual{% endif %}">
+                  <span class="marcador">{% icone "check" %}</span>{{ etapa.nome }}
+                </li>
+              {% endfor %}
+            </ol>
+          {% endif %}
+          <p class="status-mensagem {% if pedido.status == 'cancelado' %}status-mensagem--cancelado{% endif %}">
+            {% if pedido.status == "cancelado" %}{% icone "x" %}{% else %}{% icone "info" %}{% endif %}
+            {{ pedido.mensagem_status }}
+          </p>
+          {% if pedido.em_andamento %}<p class="texto-suave pequeno" style="margin:10px 0 0">Esta página se atualiza sozinha a cada minuto.</p>{% endif %}
+        </div>
+
+        <div class="cartao">
+          <h2 class="h3">Itens</h2>
+          <table class="tabela-carrinho">
+            <thead><tr><th>Produto</th><th>Qtd.</th><th>Preço</th><th>Subtotal</th></tr></thead>
+            <tbody>
+              {% for item in pedido.itens.all %}
+                <tr>
+                  <td class="col-produto">
+                    <div class="item-produto">
+                      {% if item.produto.imagem %}<img src="{{ item.produto.imagem.url }}" alt="">{% endif %}
+                      <a href="{{ item.produto.get_absolute_url }}">{{ item.nome_produto }}</a>
+                    </div>
+                  </td>
+                  <td>{{ item.quantidade }}</td>
+                  <td>{{ item.preco_unitario|brl }}</td>
+                  <td><strong>{{ item.subtotal|brl }}</strong></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% if pedido.observacoes %}<p style="margin:16px 0 0"><strong>Observações:</strong> {{ pedido.observacoes }}</p>{% endif %}
+        </div>
+      </div>
+
+      <aside>
+        {% if not pedido.e_entrega and pedido.status != "cancelado" %}
+          <div class="codigo-retirada"><span>Código para o Balcão Expresso</span><strong>{{ pedido.codigo }}</strong></div>
+        {% endif %}
+        <div class="cartao resumo" style="margin-top:20px">
+          <ul class="info-linhas" style="margin-bottom:18px">
+            <li>{% if pedido.e_entrega %}{% icone "caminhao" %}{% else %}{% icone "loja" %}{% endif %}
+              <div><small>{{ pedido.get_tipo_entrega_display }}</small>
+                {% if pedido.e_entrega %}{{ pedido.endereco }}{% else %}{{ padaria.ENDERECO }}{% endif %}</div></li>
+            <li>{% icone "calendario" %}<div><small>Horário agendado</small>{{ pedido.agendado_para|date:"l, d/m" }} às {{ pedido.agendado_para|time:"H:i" }}</div></li>
+            <li>{% icone "cartao" %}<div><small>Pagamento</small>{{ pedido.get_forma_pagamento_display }}</div></li>
+          </ul>
+          <dl>
+            <dt>Subtotal</dt><dd>{{ pedido.subtotal|brl }}</dd>
+            <dt>Taxa de entrega</dt><dd>{% if pedido.taxa_entrega %}{{ pedido.taxa_entrega|brl }}{% else %}Grátis{% endif %}</dd>
+            <dt class="total">Total</dt><dd class="total">{{ pedido.total|brl }}</dd>
+          </dl>
+          {% if pedido.pode_ser_cancelado_pelo_cliente %}
+            <form method="post" action="{% url 'pedidos:cancelar' pedido.pk %}">
+              {% csrf_token %}
+              <button class="botao botao--perigo botao--bloco" type="submit">Cancelar pedido</button>
+            </form>
+          {% endif %}
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}

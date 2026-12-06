@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load padaria_extras %}
+{% block titulo %}Carrinho{% endblock %}
+
+{% block conteudo %}
+<section class="pagina">
+  <div class="container">
+    <div class="pagina__titulo">
+      <p class="sobretitulo">{% icone "sacola" %} Seu pedido</p>
+      <h1>Carrinho</h1>
+    </div>
+
+    {% if carrinho_qtd %}
+    <div class="duas-colunas">
+      <div class="cartao">
+        <table class="tabela-carrinho">
+          <thead><tr><th>Produto</th><th>Quantidade</th><th>Subtotal</th><th><span class="sr">Remover</span></th></tr></thead>
+          <tbody>
+          {% for item in carrinho %}
+            <tr>
+              <td class="col-produto">
+                <div class="item-produto">
+                  {% if item.produto.imagem %}<img src="{{ item.produto.imagem.url }}" alt="">{% endif %}
+                  <div>
+                    <a href="{{ item.produto.get_absolute_url }}">{{ item.produto.nome }}</a>
+                    <small>{{ item.produto.preco|brl }} / {{ item.produto.unidade }}</small>
+                    {% if not item.produto.disponivel %}<small class="erro">Esgotado hoje — remova para continuar</small>{% endif %}
+                  </div>
+                </div>
+              </td>
+              <td>
+                <form method="post" action="{% url 'carrinho:atualizar' item.produto.id %}">
+                  {% csrf_token %}
+                  <div class="quantidade" data-quantidade data-enviar>
+                    <button type="button" data-passo="-1" aria-label="Diminuir">{% icone "menos" %}</button>
+                    <input type="number" name="quantidade" value="{{ item.quantidade }}" min="0" max="99" aria-label="Quantidade de {{ item.produto.nome }}">
+                    <button type="button" data-passo="1" aria-label="Aumentar">{% icone "mais" %}</button>
+                  </div>
+                  <noscript><button class="link-botao" type="submit">Atualizar</button></noscript>
+                </form>
+              </td>
+              <td><strong>{{ item.subtotal|brl }}</strong></td>
+              <td>
+                <form method="post" action="{% url 'carrinho:remover' item.produto.id %}">
+                  {% csrf_token %}
+                  <button class="link-botao" type="submit" title="Remover {{ item.produto.nome }}">{% icone "lixeira" %}<span class="sr">Remover</span></button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+        <p style="margin:18px 0 0"><a href="{% url 'catalogo:lista' %}">{% icone "seta-esquerda" %} Continuar escolhendo</a></p>
+      </div>
+
+      <aside class="cartao resumo">
+        <h2 class="h3">Resumo</h2>
+        <dl>
+          <dt>Subtotal ({{ carrinho_qtd }} ite{{ carrinho_qtd|pluralize:"m,ns" }})</dt><dd>{{ subtotal|brl }}</dd>
+          <dt>Retirada na loja</dt><dd>Grátis</dd>
+          <dt>Entrega em casa</dt><dd>{% if taxa_entrega %}{{ taxa_entrega|brl }}{% else %}Grátis{% endif %}</dd>
+        </dl>
+        <p class="nota">{% icone "info" %}<span>Entrega grátis em pedidos a partir de {{ padaria.FRETE_GRATIS_A_PARTIR|brl }}. Você escolhe retirada ou entrega na próxima etapa.</span></p>
+        <a class="botao botao--bloco" href="{% url 'pedidos:finalizar' %}" style="margin-top:16px">Escolher horário e finalizar {% icone "seta" %}</a>
+        {% if not user.is_authenticated %}<p class="texto-suave pequeno" style="margin:10px 0 0;text-align:center">Você vai entrar ou criar sua conta antes de concluir.</p>{% endif %}
+      </aside>
+    </div>
+    {% else %}
+      <div class="cartao vazio">
+        {% icone "sacola" %}
+        <h2>Seu carrinho está vazio</h2>
+        <p>Que tal começar por um pão francês quentinho?</p>
+        <a class="botao" href="{% url 'catalogo:lista' %}">Ver o cardápio</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

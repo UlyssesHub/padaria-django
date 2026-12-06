@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titulo %}Acesso restrito{% endblock %}
+{% block conteudo %}
+<section class="container erro-pagina">
+  <p class="codigo-erro">403</p>
+  <h1>Área exclusiva da equipe</h1>
+  <p class="texto-suave">Esta página é usada pelos funcionários da padaria para acompanhar os pedidos.</p>
+  <a class="botao" href="{% url 'core:home' %}">Voltar ao início</a>
+</section>
+{% endblock %}

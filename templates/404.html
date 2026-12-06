@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titulo %}Página não encontrada{% endblock %}
+{% block conteudo %}
+<section class="container erro-pagina">
+  <p class="codigo-erro">404</p>
+  <h1>Essa fornada não saiu…</h1>
+  <p class="texto-suave">A página que você procurou não existe ou mudou de endereço.</p>
+  <a class="botao" href="{% url 'catalogo:lista' %}">Ver o cardápio</a>
+</section>
+{% endblock %}

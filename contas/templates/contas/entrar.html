@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load padaria_extras %}
+{% block titulo %}Entrar{% endblock %}
+{% block rodape %}{% endblock %}
+
+{% block conteudo %}
+<section class="auth">
+  <div class="auth__arte">
+    <p class="sobretitulo">{% icone "graos" %} {{ padaria.NOME }}</p>
+    <h2>Que bom ver você de novo!</h2>
+    <ul>
+      <li>{% icone "check" %} Agende a retirada e não pegue fila</li>
+      <li>{% icone "check" %} Acompanhe o status dos seus pedidos</li>
+      <li>{% icone "check" %} Seus dados ficam salvos para o próximo pedido</li>
+    </ul>
+  </div>
+  <div class="auth__form">
+    <form class="cartao" method="post" novalidate>
+      {% csrf_token %}
+      <h1 style="font-size:1.9rem">Entrar</h1>
+      <p class="texto-suave">Use o usuário e a senha cadastrados.</p>
+      {% if form.non_field_errors %}<p class="erro-geral">Usuário ou senha incorretos. Confira e tente de novo.</p>{% endif %}
+      {% include "partes/campo.html" with campo=form.username %}
+      {% include "partes/campo.html" with campo=form.password %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="botao botao--bloco" type="submit">Entrar</button>
+      <p class="texto-suave" style="margin:18px 0 0;text-align:center">Ainda não tem conta?
+        <a href="{% url 'contas:cadastro' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Cadastre-se</a></p>
+    </form>
+  </div>
+</section>
+{% endblock %}

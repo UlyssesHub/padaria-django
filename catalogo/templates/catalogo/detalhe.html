@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% load padaria_extras humanize %}
+{% block titulo %}{{ produto.nome }}{% endblock %}
+
+{% block conteudo %}
+<section class="pagina">
+  <div class="container">
+    <nav class="migalhas" aria-label="Você está em">
+      <a href="{% url 'catalogo:lista' %}">Cardápio</a> ›
+      <a href="{{ produto.categoria.get_absolute_url }}">{{ produto.categoria.nome }}</a> ›
+      <span>{{ produto.nome }}</span>
+    </nav>
+
+    <div class="produto">
+      <div class="produto__imagem">
+        {% if produto.imagem %}<img src="{{ produto.imagem.url }}" alt="Ilustração: {{ produto.nome }}" width="800" height="600">{% endif %}
+      </div>
+
+      <div class="produto__info">
+        <p class="sobretitulo">{{ produto.categoria.nome }}</p>
+        <h1>{{ produto.nome }}</h1>
+        {% if resumo.total %}
+          <a href="#avaliacoes" class="card-produto__nota">{% estrelas resumo.media %} {{ resumo.media|floatformat:1 }} · {{ resumo.total }} avaliaç{{ resumo.total|pluralize:"ão,ões" }}</a>
+        {% endif %}
+        <p class="preco">{{ produto.preco|brl }} <small>/ {{ produto.unidade }}</small></p>
+        <p class="descricao">{{ produto.descricao }}</p>
+
+        {% if produto.disponivel %}
+          <form class="produto__compra" method="post" action="{% url 'carrinho:adicionar' produto.id %}">
+            {% csrf_token %}
+            <input type="hidden" name="proximo" value="{{ request.get_full_path }}">
+            <div class="quantidade" data-quantidade>
+              <button type="button" data-passo="-1" aria-label="Diminuir">{% icone "menos" %}</button>
+              <input type="number" name="quantidade" value="1" min="1" max="99" aria-label="Quantidade">
+              <button type="button" data-passo="1" aria-label="Aumentar">{% icone "mais" %}</button>
+            </div>
+            <button class="botao" type="submit">{% icone "sacola" %} Adicionar ao carrinho</button>
+          </form>
+        {% else %}
+          <p class="erro-geral">Este produto esgotou por hoje. Volte amanhã ou escolha outro item do cardápio.</p>
+        {% endif %}
+
+        <ul class="vantagens">
+          <li>{% icone "relogio" %} Retirada agendada no Balcão Expresso, sem fila</li>
+          <li>{% icone "caminhao" %} Entrega em casa — grátis acima de {{ padaria.FRETE_GRATIS_A_PARTIR|brl }}</li>
+        </ul>
+
+        {% if produto.ingredientes %}
+          <details class="ingredientes">
+            <summary>Ingredientes e alergênicos</summary>
+            <p>{{ produto.ingredientes }}</p>
+          </details>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="secao secao--clara" id="avaliacoes">
+  <div class="container">
+    <h2>Avaliações dos clientes</h2>
+    <div class="avaliacoes">
+      <div class="cartao">
+        <div class="nota-geral">
+          <p class="numero">{{ resumo.media|default:0|floatformat:1 }}</p>
+          {% estrelas resumo.media "grande" %}
+          <p class="texto-suave pequeno">{{ resumo.total }} avaliaç{{ resumo.total|pluralize:"ão,ões" }}</p>
+        </div>
+        <hr style="border:0;border-top:1px solid var(--borda);margin:18px 0">
+        {% if form %}
+          <form method="post" action="{% url 'catalogo:avaliar' produto.slug %}">
+            {% csrf_token %}
+            <p class="rotulo">{% if minha_avaliacao %}Editar minha nota{% else %}Avalie este produto{% endif %}</p>
+            <div class="seletor-estrelas">
+              {% for opcao in form.nota reversed %}
+                <input type="radio" id="nota-{{ opcao.data.value }}" name="nota" value="{{ opcao.data.value }}" {% if opcao.data.selected %}checked{% endif %}>
+                <label for="nota-{{ opcao.data.value }}" title="{{ opcao.choice_label }}">{% icone "estrela" %}<span class="sr">{{ opcao.choice_label }}</span></label>
+              {% endfor %}
+            </div>
+            <div class="campo" style="margin-top:12px">
+              <label for="{{ form.comentario.id_for_label }}">{{ form.comentario.label }}</label>
+              {{ form.comentario }}
+            </div>
+            <button class="botao botao--bloco" type="submit">Enviar avaliação</button>
+          </form>
+        {% else %}
+          <p class="texto-suave pequeno">Já provou? <a href="{% url 'contas:entrar' %}?next={{ request.path|urlencode }}">Entre</a> para dar sua nota.</p>
+        {% endif %}
+      </div>
+
+      <div class="lista-avaliacoes">
+        {% for avaliacao in avaliacoes %}
+          <article class="avaliacao">
+            <header>
+              <strong>{{ avaliacao.usuario.first_name|default:avaliacao.usuario.username }}</strong>
+              {% estrelas avaliacao.nota %}
+            </header>
+            {% if avaliacao.comentario %}<p>{{ avaliacao.comentario }}</p>{% endif %}
+            <p class="texto-suave pequeno">{{ avaliacao.data|naturaltime }}</p>
+          </article>
+        {% empty %}
+          <p class="texto-suave">Ainda não há avaliações. Seja o primeiro a avaliar!</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if relacionados %}
+<section class="secao">
+  <div class="container">
+    <h2>Você também pode gostar</h2>
+    <div class="grade grade--produtos">
+      {% for produto in relacionados %}{% include "partes/card_produto.html" %}{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

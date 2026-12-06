@@ -1,0 +1,10 @@
+{% load padaria_extras %}
+<a class="linha-pedido" href="{{ pedido.get_absolute_url }}">
+  <span class="codigo">{{ pedido.codigo }}</span>
+  <span>
+    <strong>{% if pedido.e_entrega %}Entrega{% else %}Retirada{% endif %} · {{ pedido.agendado_para|date:"d/m" }} às {{ pedido.agendado_para|time:"H:i" }}</strong>
+    <small>{% for item in pedido.itens.all %}{{ item.quantidade }}× {{ item.nome_produto }}{% if not forloop.last %}, {% endif %}{% endfor %}</small>
+  </span>
+  <span class="data-pedido"><strong>{{ pedido.total|brl }}</strong></span>
+  <span class="etiqueta etiqueta--{{ pedido.status }}">{{ pedido.rotulo_status }}</span>
+</a>

@@ -1,0 +1,46 @@
+{% load static padaria_extras %}
+{% with secao=request.resolver_match.namespace pagina=request.resolver_match.url_name %}
+<header class="cabecalho">
+  <div class="container cabecalho__inner">
+    <a class="marca" href="{% url 'core:home' %}">
+      <img src="{% static 'img/logo.svg' %}" alt="" width="42" height="42">
+      <span><strong>Pão e Lar</strong><small>padaria artesanal</small></span>
+    </a>
+
+    <button class="menu-botao" type="button" aria-expanded="false" aria-controls="menu-principal">
+      {% icone "menu" %}<span class="sr">Abrir menu</span>
+    </button>
+
+    <nav id="menu-principal" class="menu" aria-label="Menu principal">
+      <a href="{% url 'core:home' %}" {% if pagina == 'home' %}class="ativo"{% endif %}>Início</a>
+      <a href="{% url 'catalogo:lista' %}" {% if secao == 'catalogo' %}class="ativo"{% endif %}>Cardápio</a>
+      <a href="{% url 'core:home' %}#como-funciona">Como funciona</a>
+      <a href="{% url 'core:contato' %}" {% if pagina == 'contato' %}class="ativo"{% endif %}>Fale conosco</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'pedidos:meus_pedidos' %}" {% if secao == 'pedidos' and pagina != 'painel' %}class="ativo"{% endif %}>Meus pedidos</a>
+        {% if user.is_staff %}
+          <a href="{% url 'pedidos:painel' %}" class="menu__painel {% if pagina == 'painel' %}ativo{% endif %}">Painel</a>
+        {% endif %}
+      {% endif %}
+    </nav>
+
+    <div class="cabecalho__acoes">
+      {% if user.is_authenticated %}
+        <a class="link-usuario" href="{% url 'contas:minha_conta' %}" title="Minha conta">
+          {% icone "usuario" %}<span>{{ user|primeiro_nome }}</span>
+        </a>
+        <form method="post" action="{% url 'contas:sair' %}">
+          {% csrf_token %}
+          <button class="link-botao" type="submit" title="Sair">{% icone "sair" %}<span class="sr">Sair</span></button>
+        </form>
+      {% else %}
+        <a class="link-usuario" href="{% url 'contas:entrar' %}">{% icone "usuario" %}<span>Entrar</span></a>
+      {% endif %}
+      <a class="botao-carrinho" href="{% url 'carrinho:detalhe' %}">
+        {% icone "sacola" %}<span class="rotulo-carrinho">Carrinho</span>
+        {% if carrinho_qtd %}<span class="contador">{{ carrinho_qtd }}</span>{% endif %}
+      </a>
+    </div>
+  </div>
+</header>
+{% endwith %}

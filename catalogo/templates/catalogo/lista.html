@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load padaria_extras %}
+{% block titulo %}{% if categoria_atual %}{{ categoria_atual.nome }} · {% endif %}Cardápio{% endblock %}
+
+{% block conteudo %}
+<section class="pagina">
+  <div class="container">
+    <div class="pagina__titulo">
+      <p class="sobretitulo">{% icone "graos" %} Feito hoje</p>
+      <h1>{% if categoria_atual %}{{ categoria_atual.nome }}{% else %}Cardápio{% endif %}</h1>
+      <p>Escolha seus produtos e agende a retirada no Balcão Expresso ou a entrega em casa.</p>
+    </div>
+
+    <div class="barra-filtros">
+      <nav class="pilulas" aria-label="Categorias">
+        <a class="pilula {% if not categoria_atual %}ativa{% endif %}" href="{% url 'catalogo:lista' %}{% if busca %}?q={{ busca|urlencode }}{% endif %}">Todos</a>
+        {% for categoria in categorias %}
+          <a class="pilula {% if categoria == categoria_atual %}ativa{% endif %}"
+             href="?categoria={{ categoria.slug }}{% if busca %}&q={{ busca|urlencode }}{% endif %}">{{ categoria.nome }}<span>{{ categoria.quantidade }}</span></a>
+        {% endfor %}
+      </nav>
+      <form class="busca" method="get" role="search">
+        {% if categoria_atual %}<input type="hidden" name="categoria" value="{{ categoria_atual.slug }}">{% endif %}
+        <label class="sr" for="busca">Buscar no cardápio</label>
+        <input id="busca" type="search" name="q" value="{{ busca }}" placeholder="Buscar: pão, bolo, café...">
+        <button class="botao botao--escuro" type="submit">{% icone "busca" %}<span class="sr">Buscar</span></button>
+      </form>
+    </div>
+
+    {% if busca %}
+      <p class="texto-suave">{{ produtos|length }} resultado{{ produtos|length|pluralize }} para “{{ busca }}”. <a href="{% url 'catalogo:lista' %}">Limpar busca</a></p>
+    {% endif %}
+
+    <div class="grade grade--produtos">
+      {% for produto in produtos %}
+        {% include "partes/card_produto.html" %}
+      {% empty %}
+        <div class="vazio cartao" style="grid-column: 1 / -1">
+          {% icone "busca" %}
+          <h2>Nada encontrado</h2>
+          <p>Tente outra palavra ou veja todas as categorias.</p>
+          <a class="botao" href="{% url 'catalogo:lista' %}">Ver todo o cardápio</a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

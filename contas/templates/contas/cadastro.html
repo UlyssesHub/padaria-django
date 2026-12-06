@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load padaria_extras %}
+{% block titulo %}Criar conta{% endblock %}
+{% block rodape %}{% endblock %}
+
+{% block conteudo %}
+<section class="auth">
+  <div class="auth__arte">
+    <p class="sobretitulo">{% icone "graos" %} {{ padaria.NOME }}</p>
+    <h2>Crie sua conta e peça sem fila</h2>
+    <ul>
+      <li>{% icone "relogio" %} Retirada agendada de 30 em 30 minutos</li>
+      <li>{% icone "caminhao" %} Entrega em casa, grátis acima de {{ padaria.FRETE_GRATIS_A_PARTIR|brl }}</li>
+      <li>{% icone "estrela" %} Avalie os produtos e ajude a padaria a melhorar</li>
+    </ul>
+  </div>
+  <div class="auth__form">
+    <form class="cartao" method="post" novalidate>
+      {% csrf_token %}
+      <h1 style="font-size:1.9rem">Criar conta</h1>
+      {% include "partes/campo.html" with campo=form.first_name %}
+      <div class="campos-lado">
+        {% include "partes/campo.html" with campo=form.username %}
+        {% include "partes/campo.html" with campo=form.telefone %}
+      </div>
+      {% include "partes/campo.html" with campo=form.email %}
+      <div class="campos-lado">
+        {% include "partes/campo.html" with campo=form.password1 %}
+        {% include "partes/campo.html" with campo=form.password2 %}
+      </div>
+      <input type="hidden" name="next" value="{{ proximo }}">
+      <button class="botao botao--bloco" type="submit">Criar minha conta</button>
+      <p class="texto-suave" style="margin:18px 0 0;text-align:center">Já tem conta? <a href="{% url 'contas:entrar' %}">Entrar</a></p>
+    </form>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% load padaria_extras %}
+{% if messages %}
+<div class="mensagens" role="status" aria-live="polite">
+  {% for mensagem in messages %}
+    <div class="mensagem mensagem--{{ mensagem.tags }}">
+      {% if mensagem.tags == "success" %}{% icone "check" %}{% elif mensagem.tags == "error" %}{% icone "alerta" %}{% else %}{% icone "info" %}{% endif %}
+      <span>{{ mensagem }}</span>
+      <button type="button" aria-label="Fechar aviso">{% icone "x" %}</button>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}

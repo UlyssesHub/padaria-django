@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% load l10n padaria_extras %}
+{% block titulo %}Finalizar pedido{% endblock %}
+
+{% block conteudo %}
+<section class="pagina">
+  <div class="container">
+    <div class="pagina__titulo">
+      <p class="sobretitulo">{% icone "calendario" %} Última etapa</p>
+      <h1>Finalizar pedido</h1>
+      <p>Escolha como quer receber e o melhor horário. O pagamento é feito na retirada ou na entrega.</p>
+    </div>
+
+    <form method="post" novalidate data-checkout
+          data-subtotal="{{ subtotal|unlocalize }}" data-taxa="{{ taxa_se_entrega|unlocalize }}">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="erro-geral">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+
+      <div class="duas-colunas">
+        <div>
+          <div class="cartao etapa">
+            <h2><span class="numero">1</span> Como você quer receber?</h2>
+            <div class="opcoes">
+              {% for opcao in form.tipo_entrega %}
+                <label class="opcao">
+                  {{ opcao.tag }}
+                  {% if opcao.data.value == "entrega" %}{% icone "caminhao" "icone--grande" %}{% else %}{% icone "loja" "icone--grande" %}{% endif %}
+                  <span>
+                    <strong>{{ opcao.choice_label }}</strong>
+                    {% if opcao.data.value == "entrega" %}
+                      <small>{% if taxa_se_entrega %}Taxa de {{ taxa_se_entrega|brl }} · grátis acima de {{ padaria.FRETE_GRATIS_A_PARTIR|brl }}{% else %}Entrega grátis para este pedido{% endif %}</small>
+                    {% else %}
+                      <small>Balcão Expresso: chegue, informe o código e leve. Sem fila.</small>
+                    {% endif %}
+                  </span>
+                </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="cartao etapa">
+            <h2><span class="numero">2</span> Escolha o horário</h2>
+            {% if agenda %}
+              <div class="dias" role="tablist">
+                {% for dia in agenda %}
+                  <button type="button" class="dia {% if forloop.first %}ativo{% endif %}" data-aba-dia="{{ forloop.counter }}">
+                    <strong>{{ dia.nome }}</strong><small>{{ dia.data|date:"d/m" }}</small>
+                  </button>
+                {% endfor %}
+              </div>
+              {% for dia in agenda %}
+                <div class="horarios" data-painel-dia="{{ forloop.counter }}" aria-label="Horários de {{ dia.nome }}">
+                  {% for horario in dia.horarios %}
+                    <label class="horario {% if horario.lotado %}horario--lotado{% elif horario.vagas <= 3 %}horario--poucas{% endif %}">
+                      <input type="radio" name="agendamento" value="{{ horario.valor }}"
+                             {% if horario.lotado %}disabled{% endif %}
+                             {% if form.agendamento.value == horario.valor %}checked{% endif %}>
+                      <span class="horario__hora">{{ horario.hora }}</span>
+                      <span class="horario__vagas">{% if horario.lotado %}Lotado{% elif horario.vagas == 1 %}Última vaga{% elif horario.vagas <= 3 %}Últimas {{ horario.vagas }}{% else %}{{ horario.vagas }} vagas{% endif %}</span>
+                    </label>
+                  {% endfor %}
+                </div>
+              {% endfor %}
+            {% else %}
+              <p class="erro-geral">Não há horários disponíveis no momento. Ligue para {{ padaria.TELEFONE }}.</p>
+            {% endif %}
+            {% for erro in form.agendamento.errors %}<p class="erro">{{ erro }}</p>{% endfor %}
+            <p class="legenda-fila">{% icone "fila" %}<span>Cada horário aceita no máximo {{ padaria.PEDIDOS_POR_HORARIO }} pedidos. É assim que a padaria evita filas: seu pedido fica pronto antes de você chegar.</span></p>
+          </div>
+
+          <div class="cartao etapa">
+            <h2><span class="numero">3</span> Seus dados</h2>
+            {% include "partes/campo.html" with campo=form.telefone %}
+            <div data-endereco>
+              {% include "partes/campo.html" with campo=form.endereco %}
+            </div>
+            {% include "partes/campo.html" with campo=form.observacoes %}
+          </div>
+
+          <div class="cartao etapa">
+            <h2><span class="numero">4</span> Pagamento na retirada ou na entrega</h2>
+            <div class="opcoes">
+              {% for opcao in form.forma_pagamento %}
+                <label class="opcao">
+                  {{ opcao.tag }}
+                  {% if opcao.data.value == "pix" %}{% icone "pix" %}{% elif opcao.data.value == "cartao" %}{% icone "cartao" %}{% else %}{% icone "dinheiro" %}{% endif %}
+                  <span><strong>{{ opcao.choice_label }}</strong><small>{% if opcao.data.value == "pix" %}QR Code na hora{% elif opcao.data.value == "cartao" %}Crédito ou débito{% else %}Se puder, leve trocado{% endif %}</small></span>
+                </label>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <aside class="cartao resumo" style="position: sticky; top: 96px">
+          <h2 class="h3">Seu pedido</h2>
+          <ul class="resumo-itens">
+            {% for item in carrinho %}
+              <li><span>{{ item.quantidade }}× {{ item.produto.nome }}</span><span>{{ item.subtotal|brl }}</span></li>
+            {% endfor %}
+          </ul>
+          <dl>
+            <dt>Subtotal</dt><dd>{{ subtotal|brl }}</dd>
+            <dt>Taxa de entrega</dt><dd data-taxa>—</dd>
+            <dt class="total">Total</dt><dd class="total" data-total>{{ subtotal|brl }}</dd>
+          </dl>
+          <button class="botao botao--bloco" type="submit">{% icone "check" %} Confirmar pedido</button>
+          <p class="texto-suave pequeno" style="margin:10px 0 0;text-align:center"><a href="{% url 'carrinho:detalhe' %}">Alterar itens do carrinho</a></p>
+        </aside>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

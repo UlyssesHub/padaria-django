@@ -1,0 +1,34 @@
+{% load static padaria_extras %}
+<footer class="rodape">
+  <div class="container">
+    <div class="rodape__grade">
+      <div>
+        <a class="marca" href="{% url 'core:home' %}">
+          <img src="{% static 'img/logo.svg' %}" alt="" width="42" height="42">
+          <span><strong>Pão e Lar</strong><small>padaria artesanal</small></span>
+        </a>
+        <p>{{ padaria.SLOGAN }} Peça pelo site, retire no Balcão Expresso sem enfrentar fila ou receba em casa.</p>
+      </div>
+      <div>
+        <h3>Atendimento</h3>
+        <ul>
+          <li>{% icone "local" %}<span>{{ padaria.ENDERECO }}</span></li>
+          <li>{% icone "relogio" %}<span>{{ padaria.FUNCIONAMENTO }}</span></li>
+          <li>{% icone "telefone" %}<span>{{ padaria.TELEFONE }} · WhatsApp {{ padaria.WHATSAPP }}</span></li>
+          <li>{% icone "mensagem" %}<a href="{% url 'core:contato' %}">Fale conosco</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Fornadas de pão francês</h3>
+        <p>Pão saindo do forno nestes horários, todos os dias:</p>
+        <div class="rodape__fornadas">
+          {% for horario in padaria.FORNADAS %}<span>{{ horario }}</span>{% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="rodape__base">
+      <span>© {% now "Y" %} {{ padaria.NOME }}. Todos os direitos reservados.</span>
+      <span>Projeto acadêmico desenvolvido com Django — IESB</span>
+    </div>
+  </div>
+</footer>

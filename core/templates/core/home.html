@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% load static padaria_extras %}
+{% block titulo %}Pão quentinho, sem fila{% endblock %}
+
+{% block conteudo %}
+<section class="hero">
+  <div class="container hero__grade">
+    <div class="hero__texto">
+      <p class="sobretitulo">{% icone "graos" %} Padaria artesanal na Asa Sul</p>
+      <h1>Pão quentinho, <em>sem fila</em>.</h1>
+      <p>Monte seu pedido pelo site, escolha o horário e retire no <strong>Balcão Expresso</strong> — ou receba em casa. Tudo pronto quando você chegar.</p>
+      <div class="hero__acoes">
+        <a class="botao" href="{% url 'catalogo:lista' %}">Fazer meu pedido {% icone "seta" %}</a>
+        <a class="botao botao--contorno" href="#como-funciona">Como funciona</a>
+      </div>
+      <ul class="hero__fatos">
+        <li>{% icone "relogio" %}<div><strong>Retirada agendada</strong><span>de 30 em 30 minutos</span></div></li>
+        <li>{% icone "caminhao" %}<div><strong>Entrega grátis</strong><span>acima de {{ padaria.FRETE_GRATIS_A_PARTIR|brl }}</span></div></li>
+      </ul>
+    </div>
+    <div class="hero__arte">
+      <div class="fundo-arte">
+        <img src="{% static 'img/hero.svg' %}" alt="Baguetes, croissant, pão francês e pães de queijo sobre uma tábua" width="900" height="640">
+      </div>
+      {% if proximo_horario %}
+        <div class="aviso-horario"><span>Próximo horário livre</span><strong>{{ proximo_horario.dia }}, {{ proximo_horario.hora }}</strong></div>
+      {% endif %}
+      <div class="aviso-pedido">
+        <span class="bolinha">{% icone "check" %}</span>
+        <div><strong>Seu pedido está pronto!</strong><span>Retire no Balcão Expresso com o código</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="secao secao--clara" id="como-funciona">
+  <div class="container">
+    <div class="secao__topo">
+      <div>
+        <p class="sobretitulo">Como funciona</p>
+        <h2>Do forno para você, sem enfrentar fila</h2>
+      </div>
+      <p>Cada horário aceita um número limitado de pedidos. Assim a equipe prepara tudo com calma e você não espera no balcão.</p>
+    </div>
+    <div class="passos">
+      <article class="passo">
+        {% icone "sacola" %}
+        <h3>Escolha no cardápio</h3>
+        <p>Pães, doces, salgados e bebidas com preço e disponibilidade do dia, atualizados pela padaria.</p>
+      </article>
+      <article class="passo">
+        {% icone "calendario" %}
+        <h3>Agende retirada ou entrega</h3>
+        <p>Escolha um horário com vaga para hoje ou para os próximos dias. Pague na retirada ou na entrega.</p>
+      </article>
+      <article class="passo">
+        {% icone "loja" %}
+        <h3>Retire no Balcão Expresso</h3>
+        <p>Acompanhe o status pelo site e, quando estiver pronto, é só informar o código do pedido.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="secao">
+  <div class="container">
+    <div class="secao__topo">
+      <div>
+        <p class="sobretitulo">Os mais pedidos</p>
+        <h2>Destaques de hoje</h2>
+      </div>
+      <a class="botao botao--contorno botao--pequeno" href="{% url 'catalogo:lista' %}">Ver cardápio completo {% icone "seta" %}</a>
+    </div>
+    <div class="grade grade--produtos">
+      {% for produto in destaques %}
+        {% include "partes/card_produto.html" %}
+      {% empty %}
+        <p class="texto-suave">Cadastre produtos em destaque no painel administrativo.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="secao secao--trigo">
+  <div class="container fornadas">
+    <div>
+      <p class="sobretitulo">{% icone "chama" %} Fornadas do dia</p>
+      <h2>Pão francês saindo do forno o dia inteiro</h2>
+      <p class="texto-suave">Agende sua retirada logo depois de uma fornada e leve o pão ainda quentinho.</p>
+    </div>
+    <div class="linha-tempo">
+      {% for horario in padaria.FORNADAS %}
+        <div>{% icone "chama" %}<strong>{{ horario }}</strong></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% if depoimentos %}
+<section class="secao">
+  <div class="container">
+    <div class="secao__topo">
+      <div>
+        <p class="sobretitulo">Avaliações</p>
+        <h2>Quem pede, recomenda</h2>
+      </div>
+      <p>As notas dos clientes ajudam a padaria a manter a qualidade de cada fornada.</p>
+    </div>
+    <div class="depoimentos">
+      {% for avaliacao in depoimentos %}
+        <article class="depoimento">
+          {% estrelas avaliacao.nota %}
+          <blockquote>“{{ avaliacao.comentario }}”</blockquote>
+          <footer><strong>{{ avaliacao.usuario.first_name|default:avaliacao.usuario.username }}</strong> sobre <a href="{{ avaliacao.produto.get_absolute_url }}">{{ avaliacao.produto.nome }}</a></footer>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="secao" style="padding-top: 0">
+  <div class="container">
+    <div class="chamada">
+      <div>
+        <h2>Chega de fila na padaria</h2>
+        <p>Seu café da manhã pronto no horário que você escolher.</p>
+      </div>
+      <a class="botao botao--claro" href="{% url 'catalogo:lista' %}">Montar meu pedido {% icone "seta" %}</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

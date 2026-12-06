@@ -1,0 +1,1 @@
+{% load padaria_extras %}<span class="estrelas {% if tamanho == 'grande' %}estrelas--grande{% endif %}" role="img" aria-label="Nota {{ nota|floatformat:1 }} de 5">{% for tipo in lista %}<span class="{{ tipo }}">{% icone "estrela" %}</span>{% endfor %}</span>

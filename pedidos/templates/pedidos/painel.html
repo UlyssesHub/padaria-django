@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% load padaria_extras %}
+{% block titulo %}Painel da padaria{% endblock %}
+{% block cabeca %}<meta http-equiv="refresh" content="120">{% endblock %}
+
+{% block conteudo %}
+<section class="pagina">
+  <div class="container">
+    <div class="painel-topo">
+      <div>
+        <p class="sobretitulo">{% icone "painel" %} Equipe</p>
+        <h1 style="margin:0">Painel da padaria</h1>
+      </div>
+      <nav class="navegacao-dias" aria-label="Escolher dia">
+        <a class="botao botao--contorno botao--pequeno" href="?data={{ dia_anterior|date:'Y-m-d' }}" title="Dia anterior">{% icone "seta-esquerda" %}</a>
+        <span class="data">{% if dia == hoje %}Hoje, {% endif %}{{ dia|date:"l, d/m/Y" }}</span>
+        <a class="botao botao--contorno botao--pequeno" href="?data={{ dia_seguinte|date:'Y-m-d' }}" title="Próximo dia">{% icone "seta" %}</a>
+        {% if dia != hoje %}<a class="botao botao--pequeno" href="{% url 'pedidos:painel' %}">Hoje</a>{% endif %}
+      </nav>
+    </div>
+
+    <div class="numeros">
+      <div class="numero-cartao"><span>Pedidos do dia</span><strong>{{ resumo.pedidos }}</strong></div>
+      <div class="numero-cartao"><span>Retiradas no balcão</span><strong>{{ resumo.retiradas }}</strong></div>
+      <div class="numero-cartao"><span>Entregas</span><strong>{{ resumo.entregas }}</strong></div>
+      <div class="numero-cartao"><span>Faturamento previsto</span><strong>{{ resumo.faturamento|brl }}</strong></div>
+    </div>
+
+    <div class="painel-grade">
+      <div class="quadro">
+        {% for coluna in colunas %}
+          <section class="coluna coluna--{{ coluna.status }}">
+            <h2>{{ coluna.titulo }} <span>{{ coluna.pedidos|length }}</span></h2>
+            {% for pedido in coluna.pedidos %}
+              <article class="pedido-card">
+                <header>
+                  <strong>{{ pedido.codigo }}</strong>
+                  <span class="etiqueta etiqueta--{{ pedido.tipo_entrega }}">{% if pedido.e_entrega %}Entrega{% else %}Retirada{% endif %}</span>
+                  <time datetime="{{ pedido.agendado_para|date:'c' }}">{% icone "relogio" %}{{ pedido.agendado_para|time:"H:i" }}</time>
+                </header>
+                <p class="cliente">{{ pedido.cliente.get_full_name|default:pedido.cliente.username }} · {{ pedido.telefone }}</p>
+                <ul>{% for item in pedido.itens.all %}<li>{{ item.quantidade }}× {{ item.nome_produto }}</li>{% endfor %}</ul>
+                {% if pedido.observacoes %}<p class="obs">“{{ pedido.observacoes }}”</p>{% endif %}
+                {% if pedido.e_entrega %}<p class="endereco">{% icone "local" %}{{ pedido.endereco }}</p>{% endif %}
+                <footer>
+                  <span><strong>{{ pedido.total|brl }}</strong> · {{ pedido.get_forma_pagamento_display }}</span>
+                  <div class="acoes">
+                    {% if pedido.status == "recebido" %}
+                      <form method="post" action="{% url 'pedidos:painel_cancelar' pedido.pk %}">
+                        {% csrf_token %}
+                        <button class="botao botao--perigo botao--pequeno" type="submit" title="Cancelar pedido">{% icone "x" %}<span class="sr">Cancelar</span></button>
+                      </form>
+                    {% endif %}
+                    <form method="post" action="{% url 'pedidos:painel_avancar' pedido.pk %}">
+                      {% csrf_token %}
+                      <button class="botao botao--pequeno {% if pedido.status == 'pronto' %}botao--verde{% endif %}" type="submit">{{ pedido.acao_proxima }}</button>
+                    </form>
+                  </div>
+                </footer>
+              </article>
+            {% empty %}
+              <p class="vazio-coluna">Nenhum pedido aqui.</p>
+            {% endfor %}
+          </section>
+        {% endfor %}
+      </div>
+
+      <aside>
+        <div class="cartao producao">
+          <h2 class="h3">{% icone "chama" %} Produção do dia</h2>
+          <p class="texto-suave pequeno">Quantidades reservadas pelos pedidos do site. Use para planejar as fornadas e evitar desperdício.</p>
+          {% if producao %}
+            <table>
+              <thead><tr><th>Produto</th><th>Total</th><th>Falta separar</th></tr></thead>
+              <tbody>
+                {% for linha in producao %}
+                  <tr>
+                    <td>{{ linha.produto__nome }}</td>
+                    <td>{{ linha.total }}</td>
+                    <td class="{% if linha.pendente %}pendente{% endif %}">{{ linha.pendente|default:"—" }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          {% else %}
+            <p class="texto-suave">Nenhum item reservado para este dia.</p>
+          {% endif %}
+        </div>
+        <div class="cartao">
+          <h2 class="h3">Atalhos</h2>
+          <p><a href="{% url 'admin:catalogo_produto_changelist' %}">Alterar preços e disponibilidade</a></p>
+          <p><a href="{% url 'admin:pedidos_pedido_changelist' %}">Todos os pedidos (admin)</a></p>
+          <p style="margin:0"><a href="{% url 'admin:core_mensagemcontato_changelist' %}">Mensagens de clientes</a></p>
+        </div>
+      </aside>
+    </div>
+
+    {% if finalizados %}
+      <div class="cartao finalizados">
+        <h2 class="h3">Concluídos e cancelados</h2>
+        <table>
+          {% for pedido in finalizados %}
+            <tr>
+              <td><strong>{{ pedido.codigo }}</strong></td>
+              <td>{{ pedido.agendado_para|time:"H:i" }}</td>
+              <td>{{ pedido.cliente.get_full_name|default:pedido.cliente.username }}</td>
+              <td>{% for item in pedido.itens.all %}{{ item.quantidade }}× {{ item.nome_produto }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+              <td>{{ pedido.total|brl }}</td>
+              <td><span class="etiqueta etiqueta--{{ pedido.status }}">{{ pedido.rotulo_status }}</span></td>
+            </tr>
+          {% endfor %}
+        </table>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
